@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211c4a">
+  <title>Fashion Store | Customer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/customer.css" rel="stylesheet">
+</head>
+<body class="customer-body">
+  <section id="customer-auth" class="customer-auth-shell">
+    <div class="customer-auth-aside">
+      <a class="brand customer-auth-brand" href="customer.html"><span class="brand-icon"><i class="fa-solid fa-shirt"></i></span><span class="brand-copy"><strong>Fashion Store</strong><small>FASHION · STYLE · YOU</small></span></a>
+      <div class="customer-auth-message">
+        <span class="customer-auth-symbol"><i class="fa-solid fa-bag-shopping"></i></span>
+        <p class="eyebrow">YOUR STYLE, YOUR STORE</p>
+        <h1>Find pieces that feel like you.</h1>
+        <p>Discover the collection, keep your favorites close, and see your orders in one place.</p>
+      </div>
+      <span class="customer-auth-note">A more personal way to shop.</span>
+    </div>
+    <div class="customer-auth-main">
+      <div class="customer-auth-card">
+        <p class="eyebrow">CUSTOMER ACCOUNT</p>
+        <div id="customer-auth-error" class="alert alert-danger d-none" role="alert"></div>
+        <form id="customer-login-form">
+          <h2>Welcome back</h2><p class="muted mb-4">Sign in to view your account and orders.</p>
+          <label class="form-label" for="customer-login-email">Email</label><input id="customer-login-email" class="form-control mb-3" name="email" type="email" autocomplete="username" required>
+          <label class="form-label" for="customer-login-password">Password</label><input id="customer-login-password" class="form-control mb-4" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn btn-primary w-100" type="submit">Sign in</button>
+          <p class="customer-auth-switch">New here? <button type="button" data-customer-auth="register">Create an account</button></p>
+        </form>
+        <form id="customer-register-form" class="d-none">
+          <h2>Create your account</h2><p class="muted mb-4">Save your favorites and keep track of your purchases.</p>
+          <label class="form-label" for="customer-name">Full name</label><input id="customer-name" class="form-control mb-3" name="name" maxlength="120" autocomplete="name" required>
+          <label class="form-label" for="customer-register-email">Email</label><input id="customer-register-email" class="form-control mb-3" name="email" type="email" maxlength="254" autocomplete="email" required>
+          <label class="form-label" for="customer-phone">Phone</label><input id="customer-phone" class="form-control mb-3" name="phone" type="tel" maxlength="30" autocomplete="tel" required>
+          <label class="form-label" for="customer-address">Address <span class="muted">(optional)</span></label><input id="customer-address" class="form-control mb-3" name="address" maxlength="500" autocomplete="street-address">
+          <label class="form-label" for="customer-register-password">Password</label><input id="customer-register-password" class="form-control mb-2" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <p class="form-hint mb-3">Use at least 8 characters.</p>
+          <button class="btn btn-primary w-100" type="submit">Create account</button>
+          <p class="customer-auth-switch">Already have an account? <button type="button" data-customer-auth="login">Sign in</button></p>
+        </form>
+        <p class="customer-auth-switch mt-4">Are you store staff? <a href="index.html">Sign in to the management dashboard</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="customer-layout" class="customer-layout d-none">
+    <header class="customer-header">
+      <a class="customer-brand" href="#home" data-cview="home"><span class="customer-brand-icon"><i class="fa-solid fa-shirt"></i></span><span><strong>Fashion Store</strong><small>FASHION · STYLE · YOU</small></span></a>
+      <nav class="customer-nav" aria-label="Customer navigation">
+        <a href="#home" data-cview="home" class="active">Home</a>
+        <a href="#shop" data-cview="shop">Shop</a>
+        <a href="#orders" data-cview="orders">My orders</a>
+        <a href="#wishlist" data-cview="wishlist">Wishlist <span id="wishlist-count" class="nav-count">0</span></a>
+      </nav>
+      <div class="customer-header-actions">
+        <button id="customer-cart-button" class="customer-cart-button" type="button" aria-label="Open shopping bag"><i class="fa-solid fa-bag-shopping"></i><span id="cart-count">0</span></button>
+        <button class="customer-profile-button" type="button" data-cview="profile"><span id="customer-avatar" class="customer-avatar">C</span><span id="customer-header-name">Customer</span><i class="fa-solid fa-chevron-down"></i></button>
+        <button id="customer-logout" class="icon-button" type="button" aria-label="Log out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+    </header>
+    <main id="customer-content" class="customer-content">
+      <div class="loading-state"><span class="spinner-border text-primary" role="status"></span><span>Loading your account...</span></div>
+    </main>
+    <footer class="customer-footer"><span>Fashion Store</span><span>Thoughtful style, made simple.</span><button type="button" data-cview="profile">Your account</button></footer>
+  </div>
+
+  <div class="modal fade" id="customer-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header"><div><p class="eyebrow mb-1">FASHION STORE</p><h2 id="customer-modal-title" class="modal-title fs-5">Your bag</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div id="customer-modal-body" class="modal-body"></div>
+    </div></div>
+  </div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="customer-toast" class="toast border-0 shadow" role="status" aria-live="polite" aria-atomic="true"><div class="d-flex"><div id="customer-toast-message" class="toast-body">Saved</div><button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/customer.js" defer></script>
+</body>
+</html>

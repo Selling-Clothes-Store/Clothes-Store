@@ -1,0 +1,13 @@
+# Environment files may contain database credentials and secrets.
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Node.js
+backend/node_modules/
+npm-debug.log*
+
+# Editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
