@@ -15,6 +15,7 @@ const saleItemSchema = new mongoose.Schema(
 const saleSchema = new mongoose.Schema(
   {
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
+    paymentIntent: { type: mongoose.Schema.Types.ObjectId, ref: 'PaymentIntent', default: undefined },
     items: { type: [saleItemSchema], required: true, validate: (items) => items.length > 0 },
     subtotal: { type: Number, required: true, min: 0 },
     discount: { type: Number, min: 0, default: 0 },
@@ -25,5 +26,6 @@ const saleSchema = new mongoose.Schema(
 );
 
 saleSchema.index({ saleDate: -1 });
+saleSchema.index({ paymentIntent: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Sale', saleSchema);

@@ -8,6 +8,9 @@
   let cart = [];
   let currentView = 'home';
   let searchTimer;
+  let activePayment;
+  let paymentPollTimer;
+  let paymentPollInFlight = false;
 
   function h(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
@@ -184,7 +187,7 @@
 
   function productCard(product, favoriteOnly) {
     const favorite = wishlistIds.has(product._id);
-    const image = product.image ? `<img src="${h(product.image)}" alt="${h(product.name)}" loading="lazy" onerror="this.remove()">` : '<i class="fa-solid fa-shirt"></i>';
+    const image = `<img${product.image ? '' : ' class="product-image-placeholder"'} src="${h(product.image || 'images/customer-fashion.svg')}" alt="${h(product.name)}" loading="lazy" onerror="this.remove()">`;
     const sizes = (product.sizes || []).map((size) => `<option value="${h(size)}">${h(size)}</option>`).join('');
     return `<article class="customer-product-card">
       <div class="customer-product-image">${image}<button class="wishlist-button ${favorite ? 'active' : ''}" type="button" data-customer-action="wishlist-toggle" data-id="${product._id}" aria-label="${favorite ? 'Remove from wishlist' : 'Add to wishlist'}"><i class="fa-${favorite ? 'solid' : 'regular'} fa-heart"></i></button></div>
@@ -249,6 +252,11 @@
   }
 
   function openCart() {
+    if (activePayment) {
+      renderPayment(activePayment);
+      bootstrap.Modal.getOrCreateInstance(modalElement).show();
+      return;
+    }
     const title = document.getElementById('customer-modal-title');
     const body = document.getElementById('customer-modal-body');
     title.textContent = 'Your shopping bag';
@@ -264,18 +272,103 @@
     bootstrap.Modal.getOrCreateInstance(modalElement).show();
   }
 
+  function renderPayment(payment) {
+    document.getElementById('customer-modal-title').textContent = 'Scan to pay';
+    const expiresIn = Math.max(0, Math.ceil((new Date(payment.expiresAt).getTime() - Date.now()) / 1000));
+    const itemSummary = payment.items.map((item) => `${h(item.name)} × ${item.quantity}`).join(', ');
+    const qrExpired = expiresIn === 0;
+    const expired = payment.status === 'expired';
+    const failed = payment.status === 'failed';
+    const statusText = expired
+      ? 'This QR has expired. Start a new payment to try again.'
+      : failed
+        ? 'This payment could not be confirmed. Please contact the store before trying again.'
+        : qrExpired
+          ? 'The QR expired. Checking Bakong for a recent payment...'
+          : 'Open your banking app and scan this code.';
+    document.getElementById('customer-modal-body').innerHTML = `
+      <div class="customer-payment">
+        <p class="eyebrow">FASHION STORE</p>
+        <h3>Scan to pay</h3>
+        <p class="customer-payment-instructions">${statusText}</p>
+        ${expired || failed || qrExpired ? '' : `<img class="customer-payment-qr" src="${h(payment.qrImage)}" alt="Bakong KHQR payment code">`}
+        <strong class="customer-payment-total">${money(payment.total)}</strong>
+        <p class="customer-payment-order">${itemSummary}</p>
+        <p id="customer-payment-status" class="customer-payment-status" role="status" aria-live="polite">${expired || failed ? statusText : 'Waiting for payment...'}</p>
+        ${expired || failed ? `<div class="customer-form-actions"><button class="btn btn-primary" type="button" data-customer-action="payment-retry">Try payment again</button></div>` : `<p class="customer-payment-expiry"><i class="fa-regular fa-clock"></i> ${qrExpired ? 'Expired' : 'Expires in'} <span id="customer-payment-countdown">${Math.floor(expiresIn / 60)}:${String(expiresIn % 60).padStart(2, '0')}</span></p><p class="customer-payment-note">Your items stay reserved briefly after expiry while Bakong is checked for a recent payment. The order is confirmed only after verification.</p>`}
+      </div>`;
+  }
+
+  function stopPaymentPolling() {
+    if (paymentPollTimer) window.clearInterval(paymentPollTimer);
+    paymentPollTimer = undefined;
+    paymentPollInFlight = false;
+  }
+
+  async function checkPaymentStatus() {
+    if (!activePayment || paymentPollInFlight) return;
+    paymentPollInFlight = true;
+    try {
+      const result = await window.StoreAPI.get(`/storefront/payments/${encodeURIComponent(activePayment.id)}`);
+      if (result.data.status === 'paid') {
+        const total = activePayment.total;
+        stopPaymentPolling();
+        activePayment = undefined;
+        cart = [];
+        updateCounts();
+        bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+        toast(`Payment confirmed. Order total: ${money(total)}`);
+        navigate('orders');
+        return;
+      }
+      const status = document.getElementById('customer-payment-status');
+      if (result.data.status === 'pending' && status) {
+        const countdown = document.getElementById('customer-payment-countdown');
+        status.textContent = countdown && countdown.textContent === '0:00'
+          ? 'QR expired. Checking Bakong for a recent payment...'
+          : 'Waiting for payment...';
+        status.classList.remove('text-danger');
+      }
+      if (result.data.status === 'expired' || result.data.status === 'failed') {
+        stopPaymentPolling();
+        activePayment.status = result.data.status;
+        renderPayment(activePayment);
+      }
+    } catch (error) {
+      const status = document.getElementById('customer-payment-status');
+      if (status) {
+        status.textContent = `${error.message} Retrying...`;
+        status.classList.add('text-danger');
+      }
+    } finally {
+      paymentPollInFlight = false;
+    }
+  }
+
+  function startPaymentPolling() {
+    stopPaymentPolling();
+    let seconds = 0;
+    paymentPollTimer = window.setInterval(() => {
+      seconds += 1;
+      const countdown = document.getElementById('customer-payment-countdown');
+      if (countdown && activePayment) {
+        const remaining = Math.max(0, Math.ceil((new Date(activePayment.expiresAt).getTime() - Date.now()) / 1000));
+        countdown.textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      }
+      if (seconds % 5 === 0) checkPaymentStatus();
+    }, 1000);
+    checkPaymentStatus();
+  }
+
   async function checkout() {
     if (!cart.length) return;
-    const sale = {
-      items: cart.map((item) => ({ product: item.product._id, size: item.size, quantity: item.quantity })),
-      discount: 0
-    };
-    const result = await window.StoreAPI.post('/storefront/orders', sale);
-    cart = [];
-    updateCounts();
-    bootstrap.Modal.getOrCreateInstance(modalElement).hide();
-    toast(`Order placed. Total: ${money(result.data.total)}`);
-    navigate('orders');
+    const result = await window.StoreAPI.post('/storefront/payments', {
+      items: cart.map((item) => ({ product: item.product._id, size: item.size, quantity: item.quantity }))
+    });
+    activePayment = result.data;
+    renderPayment(activePayment);
+    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    startPaymentPolling();
   }
 
   async function saveProfile(form) {
@@ -316,7 +409,7 @@
           cart.splice(Number(action.dataset.index), 1);
           updateCounts();
           openCart();
-        } else if (action.dataset.customerAction === 'checkout') await checkout();
+        } else if (action.dataset.customerAction === 'checkout' || action.dataset.customerAction === 'payment-retry') await checkout();
         else if (action.dataset.customerAction === 'retry') await openView(currentView);
       } catch (error) {
         toast(error.message, true);
@@ -377,11 +470,19 @@
     document.getElementById('customer-logout').addEventListener('click', window.StoreAuth.logout);
     window.addEventListener('hashchange', () => openView(getViewFromHash()));
     window.addEventListener('store:logout', () => {
+      stopPaymentPolling();
+      activePayment = undefined;
+      cart = [];
+      updateCounts();
       document.getElementById('customer-layout').classList.add('d-none');
       document.getElementById('customer-auth').classList.remove('d-none');
       authMode('login');
     });
     window.addEventListener('store:auth-expired', () => {
+      stopPaymentPolling();
+      activePayment = undefined;
+      cart = [];
+      updateCounts();
       document.getElementById('customer-layout').classList.add('d-none');
       document.getElementById('customer-auth').classList.remove('d-none');
       authMode('login');

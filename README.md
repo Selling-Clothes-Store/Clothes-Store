@@ -72,10 +72,18 @@ All endpoints return JSON. Store-management endpoints require an admin/staff JWT
 | GET | `/api/storefront/products` | Browse products as a customer |
 | GET, PUT | `/api/storefront/wishlist` | Read or update the signed-in customer's wishlist |
 | GET, PUT | `/api/storefront/profile` | Read or update the signed-in customer's profile |
-| GET, POST | `/api/storefront/orders` | View history or place an order |
+| GET | `/api/storefront/orders` | View paid order history |
+| POST | `/api/storefront/payments` | Create an order-specific Bakong KHQR and reserve the stock |
+| GET | `/api/storefront/payments/:id` | Check payment; a verified payment becomes a sale |
 | GET | `/api/storefront/orders/:id` | Read one of the signed-in customer's orders |
 
 Product stock is tracked as a total quantity per product; each sale still records the selected size. Creating a sale checks the product sizes, calculates totals and discount, and deducts stock atomically. If any item is unavailable, the transaction is rolled back and no sale is saved.
+
+### Bakong KHQR checkout
+
+To enable customer QR checkout, add the merchant's Bakong account ID and API token to `backend\.env` as `BAKONG_ACCOUNT_ID` and `BAKONG_API_TOKEN`. Set `BAKONG_MERCHANT_NAME` and `BAKONG_MERCHANT_CITY` to the registered merchant details. Obtain the API token through the National Bank of Cambodia's Bakong Open API onboarding process; do not put it in frontend code or commit it. The example uses USD and a five-minute dynamic QR (`BAKONG_QR_EXPIRES_MINUTES` can be 1–10).
+
+Checkout reserves stock while the dynamic QR is active and briefly afterward while the backend checks for a payment made near expiry. Unpaid reservations are then released. An order appears in sales and customer order history only after the backend verifies the Bakong transaction's receiver, amount, and currency. This requires MongoDB transactions (Atlas or a local replica set).
 
 ## Test Phase 1 and Phase 2
 

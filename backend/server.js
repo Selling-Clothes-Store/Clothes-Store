@@ -11,6 +11,7 @@ const customerRoutes = require('./routes/customerRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
 const productRoutes = require('./routes/productRoutes');
+const paymentController = require('./controllers/paymentController');
 const reportRoutes = require('./routes/reportRoutes');
 const salesRoutes = require('./routes/salesRoutes');
 const storefrontRoutes = require('./routes/storefrontRoutes');
@@ -50,6 +51,15 @@ async function startServer() {
       throw new Error('JWT_SECRET must be set to a random value of at least 32 characters in backend/.env.');
     }
     await connectToDatabase();
+    paymentController.expirePendingPayments().catch((error) => {
+      console.error(`Unable to expire pending payments: ${error.message}`);
+    });
+    const paymentExpiryTimer = setInterval(() => {
+      paymentController.expirePendingPayments().catch((error) => {
+        console.error(`Unable to expire pending payments: ${error.message}`);
+      });
+    }, 30000);
+    paymentExpiryTimer.unref();
     app.listen(port, () => {
       console.log(`Fashion Store API is running at http://localhost:${port}`);
     });

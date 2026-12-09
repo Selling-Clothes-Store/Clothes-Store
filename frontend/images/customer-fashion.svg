@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <linearGradient id="backdrop" x1="70" y1="35" x2="564" y2="397" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8F3FF"/>
+      <stop offset="1" stop-color="#E5DFFF"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="92" y1="119" x2="278" y2="355" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6C9B8"/>
+      <stop offset="1" stop-color="#E99F9A"/>
+    </linearGradient>
+    <linearGradient id="dress" x1="280" y1="78" x2="470" y2="362" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9A8F5"/>
+      <stop offset="1" stop-color="#7862CF"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="392" y1="104" x2="556" y2="354" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B7D7D1"/>
+      <stop offset="1" stop-color="#73A69D"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="18" width="600" height="384" rx="34" fill="url(#backdrop)"/>
+  <circle cx="515" cy="82" r="37" fill="#FFF" fill-opacity=".52"/>
+  <circle cx="105" cy="334" r="48" fill="#FFF" fill-opacity=".4"/>
+  <path d="M92 106c0-11 9-20 20-20h149c11 0 20 9 20 20v236H92V106Z" fill="#FFF" fill-opacity=".48"/>
+  <path d="m151 117-43 22-24 50 42 21 15-24v138h96V186l15 24 42-21-24-50-43-22-38 25-38-25Z" fill="url(#shirt)" stroke="#D98D87" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M168 119c2 18 11 28 20 28s18-10 20-28" stroke="#D98D87" stroke-width="4" stroke-linecap="round"/>
+  <path d="M193 148v176m-15-137h30" stroke="#FBE5DC" stroke-width="4" stroke-linecap="round"/>
+  <path d="M280 100c0-15 12-27 27-27h71c15 0 27 12 27 27v45l55 191H225l55-191v-45Z" fill="url(#dress)" stroke="#6D57C3" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M306 75c1 24 12 37 36 37s35-13 36-37" stroke="#6D57C3" stroke-width="4"/>
+  <path d="M342 113v212m-71-82h142" stroke="#DAD2FC" stroke-width="4" stroke-linecap="round"/>
+  <path d="m439 112 39-19 31 16 31 46-32 25-19-20v164H425V160l-19 20-32-25 31-46 34 3Z" fill="url(#jacket)" stroke="#64968D" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m478 93-13 36 14 17 14-17-14-36Zm0 53v178m-48-136 25 15m71-15-25 15" stroke="#E4F2EF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M87 365h466" stroke="#FFF" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,6 +1,6 @@
 const express = require('express');
 const storefrontController = require('../controllers/storefrontController');
-const salesController = require('../controllers/salesController');
+const paymentController = require('../controllers/paymentController');
 const { authenticate, authorize } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -15,11 +15,9 @@ router.route('/profile')
   .get(asyncHandler(storefrontController.getProfile))
   .put(asyncHandler(storefrontController.updateProfile));
 router.route('/orders')
-  .get(asyncHandler(storefrontController.listOrders))
-  .post(asyncHandler(async (request, response) => {
-    request.body.customer = request.user.customer;
-    await salesController.createSale(request, response);
-  }));
+  .get(asyncHandler(storefrontController.listOrders));
 router.get('/orders/:id', asyncHandler(storefrontController.getOrder));
+router.post('/payments', asyncHandler(paymentController.createPayment));
+router.get('/payments/:id', asyncHandler(paymentController.getPaymentStatus));
 
 module.exports = router;

@@ -136,4 +136,30 @@ async function createSale(request, response) {
   response.status(201).json({ data: createdSale });
 }
 
-module.exports = { listSales, getSale, createSale };
+async function createPaidSaleInSession(payment, session) {
+  if (!(await Customer.exists({ _id: payment.customer }).session(session))) {
+    throw httpError(404, 'Customer not found.');
+  }
+
+  const [sale] = await Sale.create(
+    [{
+      customer: payment.customer,
+      paymentIntent: payment._id,
+      items: payment.items.map((item) => ({
+        product: item.product,
+        productName: item.productName,
+        size: item.size,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal
+      })),
+      subtotal: payment.total,
+      discount: 0,
+      total: payment.total
+    }],
+    { session }
+  );
+  return sale;
+}
+
+module.exports = { listSales, getSale, createSale, createPaidSaleInSession };
